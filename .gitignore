@@ -1,0 +1,10 @@
+.env
+venv/
+.pytest_cache/
+.cache/
+api/__pycache__/
+core/__pycache__/
+tests/
+models/argument_miner/
+models/stance_detector/
+models/retriever/

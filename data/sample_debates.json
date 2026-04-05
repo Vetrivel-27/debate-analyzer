@@ -1,0 +1,44 @@
+[
+  {
+    "id": "debate_001",
+    "topic": "Wealth Tax Policy",
+    "entries": [
+      {
+        "speaker": "Speaker A",
+        "text": "Taxing billionaires is necessary because economic inequality has grown every year. The top 1 percent hold more wealth than the bottom 50 percent combined."
+      },
+      {
+        "speaker": "Speaker B",
+        "text": "Wealth taxes discourage investment and innovation. Entrepreneurs create jobs and drive economic growth that benefits everyone."
+      }
+    ]
+  },
+  {
+    "id": "debate_002",
+    "topic": "Universal Basic Income",
+    "entries": [
+      {
+        "speaker": "Speaker A",
+        "text": "Universal basic income would eliminate poverty and give everyone a financial safety net. Automation is replacing jobs faster than new ones are created."
+      },
+      {
+        "speaker": "Speaker B",
+        "text": "UBI is unaffordable and would cause inflation. It removes the incentive to work and creates dependency on government support."
+      }
+    ]
+  },
+  {
+    "id": "debate_003",
+    "topic": "Climate Change Policy",
+    "entries": [
+      {
+        "speaker": "Speaker A",
+        "text": "Immediate action on climate change is essential. Rising sea levels and extreme weather events are already causing irreversible damage."
+      },
+      {
+        "speaker": "Speaker B",
+        "text": "Climate policies must be balanced with economic realities. Aggressive carbon taxes hurt working class families the most."
+      }
+    ]
+  }
+]
