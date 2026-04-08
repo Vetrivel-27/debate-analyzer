@@ -13,7 +13,6 @@ from core.retriever import Retriever
 def index_args_me(max_records: int = 5000):
     """
     Downloads args.me from HuggingFace and indexes into pgvector.
-
     max_records=5000  → enough for a working demo (~3 min on CPU)
     max_records=387000 → full dataset, run overnight for production
     """

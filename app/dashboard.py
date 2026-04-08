@@ -1,4 +1,8 @@
 # app/dashboard.py
+import os
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import streamlit as st
 import requests
 import numpy as np
@@ -40,7 +44,12 @@ with st.sidebar:
     )
     
     st.divider()
-    debate_id = st.text_input("Debate ID (optional — leave blank for new)")
+    if "current_debate_id" not in st.session_state:
+        st.session_state.current_debate_id = ""
+    debate_id = st.text_input("Debate ID (optional — leave blank for new)", value=st.session_state.current_debate_id)
+    if st.button("Start New Debate", use_container_width=True):
+        st.session_state.current_debate_id = ""
+        st.rerun()
     st.divider()
     st.markdown("**Models in use**")
     st.markdown("- Argument: `roberta-argument` + heuristics")
@@ -98,6 +107,12 @@ def run_analysis(text: str):
             )
             resp.raise_for_status()
             data = resp.json()
+            
+            # Save the newly generated debate UUID so the next interaction
+            # continues the same conversation in Neo4j
+            if data.get("debate_id"):
+                st.session_state.current_debate_id = data["debate_id"]
+                
         except requests.exceptions.ConnectionError:
             st.error(
                 "Cannot connect to API. "
@@ -188,17 +203,19 @@ with tab_voice:
     audio_data = st.audio_input("Record your argument", key="mic_input")
 
     if audio_data is not None:
-        with st.spinner("Transcribing..."):
-            # st.audio_input returns a BytesIO-like object. Read the raw bytes.
-            audio_bytes = audio_data.read()
-            
-            transcriber = Transcriber()
-            transcript = transcriber.transcribe(audio_bytes, audio_format="wav")
-            
-            if transcript:
-                st.session_state.voice_transcript = transcript
-            else:
-                st.error("No speech detected or transcription failed. Please try again.")
+        audio_bytes = audio_data.getvalue()
+        audio_hash = hash(audio_bytes)
+        
+        if st.session_state.get("last_audio_hash") != audio_hash:
+            with st.spinner("Transcribing..."):
+                transcriber = Transcriber()
+                transcript = transcriber.transcribe(audio_bytes, audio_format="wav")
+                
+                if transcript:
+                    st.session_state.voice_transcript = transcript
+                    st.session_state.last_audio_hash = audio_hash
+                else:
+                    st.error("No speech detected or transcription failed. Please try again.")
 
     if st.session_state.voice_transcript:
         st.subheader("Transcript")

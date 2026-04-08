@@ -47,13 +47,17 @@ class StanceDetector:
                 if a.arg_type != ArgumentType.OTHER
             ]
 
-        # Last resort: neutral
+        # Last resort: use the raw text if literally nothing was flagged
         if not claims:
-            return StanceResult(
-                stance=Stance.NEUTRAL,
-                confidence=0.0,
-                topic=topic,
-            )
+            claims = [a.text for a in arguments]
+            
+            # Absolute worst-case scenario fallback
+            if not claims:
+                return StanceResult(
+                    stance=Stance.NEUTRAL,
+                    confidence=0.0,
+                    topic=topic,
+                )
 
         combined = " ".join(claims[:4])   # use up to 4 sentences
 

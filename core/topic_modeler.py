@@ -6,7 +6,7 @@ from sentence_transformers import SentenceTransformer
 from core.schemas import Topic
 
 
-# Predefined topic taxonomy -- maps to clean human-readable labels
+# Predefined topic taxonomy maps to clean human-readable labels
 TOPIC_TAXONOMY = {
     "Wealth Tax Policy": [
         "tax billionaires wealth inequality rich poor income redistribution"
@@ -39,7 +39,7 @@ TOPIC_TAXONOMY = {
         "gender equality women rights feminist discrimination pay gap"
     ],
     "Drug Policy": [
-        "drug legalization marijuana cannabis addiction prohibition"
+        "drug marijuana cannabis addiction prohibition"
     ],
     "Foreign Policy": [
         "foreign policy war military diplomacy sanctions international"
@@ -65,11 +65,9 @@ TOPIC_TAXONOMY = {
 class TopicModeler:
     """
     Detects the topic of debate text.
-
     Two-path approach based on input length:
-    - Short text (< 10 sentences): keyword matching against topic taxonomy
-    - Long text (>= 10 sentences): BERTopic clustering (multi-document)
-
+    - Short text (< 10 words): keyword matching against topic taxonomy
+    - Long text (>= 10 words): BERTopic clustering (multi-document)
     Model: all-MiniLM-L6-v2 for embedding-based topic matching
     Input : list of text strings
     Output: list[Topic]

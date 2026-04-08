@@ -5,7 +5,7 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 
-from core.schemas          import DebateAnalysis, Topic, RetrievedEvidence
+from core.schemas          import DebateAnalysis, Topic, RetrievedEvidence, ArgumentType
 from core.argument_miner   import ArgumentMiner
 from core.stance_detector  import StanceDetector
 from core.topic_modeler    import TopicModeler
@@ -69,14 +69,19 @@ class DebatePipeline:
         start     = time.time()
         debate_id = debate_id or str(uuid.uuid4())
 
-        # Step 1 -- argument mining
+        # argument mining
         arguments = self.miner.extract(text, speaker=speaker)
+        
+        # Fallback if local model and heuristics failed
+        if all(a.arg_type == ArgumentType.OTHER for a in arguments):
+            llm_args = self.miner.llm_verify(text, speaker=speaker)
+            if any(a.arg_type != ArgumentType.OTHER for a in llm_args):
+                arguments = llm_args
 
         # Fetch recent debate history from Neo4j (for Co-Reference Resolution)
         history = self.graph.get_debate_history(debate_id, limit=4)
 
         # Step 2 -- topic modeling
-        # Topic modelers struggle with short text ("Yeah it is..."). 
         # If input is very short, append recent history as context clues.
         topic_texts = [text]
         if len(text.split()) < 20 and history:
@@ -92,10 +97,10 @@ class DebatePipeline:
         self.graph.save_arguments(debate_id, arguments, stance)
         graph_args = self.graph.get_related_arguments(topic.label)
 
-        # Step 5 -- vector retrieval
+        # Step 5 vector retrieval
         vector_evidence = self.retriever.retrieve(text, top_k=5)
 
-        # Step 6 -- merge graph + vector evidence (deduplicated, top 5)
+        # Step 6 merge graph + vector evidence (deduplicated, top 5)
         graph_evidence = [
             RetrievedEvidence(
                 text=arg,
@@ -113,7 +118,7 @@ class DebatePipeline:
                 merged.append(e)
         merged = sorted(merged, key=lambda e: e.relevance_score, reverse=True)[:5]
 
-        # Step 7 -- generate counter-suggestions with HISTORY for context
+        # Step 7 generate counter-suggestions with HISTORY for context
         suggestions = self.generator.generate(arguments, stance, topic, merged, history=history)
 
         return DebateAnalysis(

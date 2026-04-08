@@ -59,7 +59,7 @@ class CounterGenerator:
         history:   list[str] = None,
     ) -> list[CounterSuggestion]:
 
-        # Use both claims and premises — both are valid targets for counter-arguments
+        # Use both claims and premises both are valid targets for counter-arguments
         arg_texts = [a.text for a in arguments
                      if a.arg_type in (ArgumentType.CLAIM, ArgumentType.PREMISE)]
         if not arg_texts:
